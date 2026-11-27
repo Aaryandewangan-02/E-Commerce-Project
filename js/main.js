@@ -3,6 +3,7 @@ const CATEGORY_API = "https://dummyjson.com/products/categories"
 
 const productsContainer = document.querySelector("#products-container")
 const categoryFilters = document.querySelector("#category-filters")
+const searchInput = document.querySelector("#search-input")
 
 let allCategories = []
 
@@ -26,13 +27,14 @@ async function fetchProduct(url) {
 function renderProducts(products) {
 
   productsContainer.innerHTML = ``
-  products.forEach(p => {
+  if (products.length > 0) {
+    products.forEach(p => {
 
-    let article = document.createElement("article")
-    article.className = "bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between hover:border-slate-300 hover:shadow-sm transition"
+      let article = document.createElement("article")
+      article.className = "bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between hover:border-slate-300 hover:shadow-sm transition"
 
 
-    let card = `<div class="h-48 w-full flex items-center justify-center p-3 mb-4 bg-white">
+      let card = `<div class="h-48 w-full flex items-center justify-center p-3 mb-4 bg-white">
             <img src="${p.thumbnail}"
               alt="${p.title}" class="max-h-full max-w-full object-contain" loading="lazy">
           </div>
@@ -48,15 +50,19 @@ function renderProducts(products) {
                 ₹${(p.price * 96.29).toFixed(2)}
               </span>
             </div>
-            <a href="product-details.html"
+            <a href="product-details.html?id=${p.id}"
               class="mt-4 block w-full text-center bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium py-2 px-4 rounded transition">
               View Details
             </a>
           </div>`
 
-    article.innerHTML = card
-    productsContainer.append(article)
-  });
+      article.innerHTML = card
+      productsContainer.append(article)
+    });
+  } else (
+    productsContainer.innerHTML = `Not Found !! `
+  )
+
 
 
 }
@@ -73,12 +79,12 @@ async function fetchCategories() {
 
 
 function renderCatorgries(defaultCategory = "all") {
-console.log(defaultCategory);
+  console.log(defaultCategory);
   categoryFilters.innerHTML = ``
   allCategories.forEach(({ name, slug, url }) => {
 
     let button = document.createElement("button")
-    if (defaultCategory === slug ) {
+    if (defaultCategory === slug) {
       button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-teal-700 text-white capitalize transition";
     } else {
       button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 capitalize transition";
@@ -94,21 +100,45 @@ console.log(defaultCategory);
 
 }
 
-categoryFilters.addEventListener("click", (e) => {
-  e.stopPropagation();
+if (categoryFilters) {
+  categoryFilters.addEventListener("click", (e) => {
+    e.stopPropagation();
 
-  const elemet = e.target
+    const elemet = e.target
 
-  if (elemet.type) {
-    const category = elemet.dataset.category;
-    const url = elemet.dataset.url;
-    renderCatorgries(category)
-    fetchProduct(url)
+    if (elemet.type) {
+      const category = elemet.dataset.category;
+      const url = elemet.dataset.url;
+      renderCatorgries(category)
+      fetchProduct(url)
+
+    }
+
+
+  })
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", (e) => {
+    e.stopPropagation();
+    let value = searchInput.value.trim()
+    fetchProduct(`https://dummyjson.com/products/search?q=${value}`)
+
+    console.log();
+  })
+}
+
+ if (productsContainer) {
+
+    fetchProduct(API)
+    fetchCategories()
 
   }
 
 
-})
+function init() {
 
-fetchProduct(API)
-fetchCategories()
+}
+
+// init()
+
