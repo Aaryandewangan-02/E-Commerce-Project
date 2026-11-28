@@ -17,7 +17,6 @@ async function fetchProduct(url) {
   try {
     const response = await fetch(url);
     const data = await response.json()
-    // console.log(data);
     renderProducts(data.products)
   } catch (error) {
 
@@ -128,17 +127,39 @@ if (searchInput) {
   })
 }
 
- if (productsContainer) {
+async function loadProduct() {
+  const productDetailContainer = document.querySelector("#product-detail-container")
 
-    fetchProduct(API)
-    fetchCategories()
-
+  if (!productDetailContainer) {
+    return
   }
 
+  const params = new URLSearchParams(window.location.search)
+  const id = params.get("id")
+  const url = `https://dummyjson.com/products/${id}`
 
-function init() {
+  productDetailContainer.innerHTML = `Loading....`
+  const response = await fetch(url);
+  const data = await response.json()
+  renderProducts(data.products)
+
+  console.log(url);
 
 }
+
+loadProduct()
+
+if (productsContainer) {
+
+  fetchProduct(API)
+  fetchCategories()
+
+}
+
+
+// function init() {
+
+// }
 
 // init()
 
