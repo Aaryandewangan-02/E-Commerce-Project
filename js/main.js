@@ -11,6 +11,15 @@ function formatCategory(category) {
   return category.replace("-", " ")
 }
 
+function getItem(key) {
+  return JSON.parse(localStorage.getItem(key)) || []
+
+}
+
+function setItem() {
+
+}
+
 async function fetchProduct(url) {
   productsContainer.innerHTML = `Loading....`
 
@@ -145,6 +154,11 @@ async function loadProduct() {
   const response = await fetch(url);
   const data = await response.json()
 
+  if (data.message) {
+    productDetailContainer.innerHTML = "Failed to load product detail"
+    return;
+  }
+
   const { thumbnail, category, price, rating, reviews, title, description } = data
 
   const div = `<div class="bg-white border border-slate-200 rounded-lg p-8 flex items-center justify-center min-h-[350px] md:min-h-[440px]">
@@ -256,7 +270,13 @@ async function loadProduct() {
 
   productDetailContainer.innerHTML = div
 
-
+  const addToWishlistBtn = document.querySelector("#add-to-wishlist-btn");
+  addToWishlistBtn.addEventListener("click", (e) => {
+    e.stopPropagation()
+    const wishlistProducts = getItem("wishlist")
+    localStorage.setItem("wishlist", JSON.stringify([data, ...wishlistProducts]));
+  })
+  console.log(wishlistProducts);
 }
 
 loadProduct()
@@ -267,6 +287,7 @@ if (productsContainer) {
   fetchCategories()
 
 }
+
 
 
 // function init() {
